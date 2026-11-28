@@ -26,3 +26,6 @@ documentacion/wireframes/.claude/
 /.expo/
 /tsconfig.json
 /expo-env.d.ts
+
+# registros del servidor en producción (deploy/windows)
+/logs/

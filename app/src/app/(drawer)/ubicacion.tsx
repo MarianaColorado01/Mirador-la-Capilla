@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { AppButton } from '@/components/AppButton';
 import { LeafletMap, MARKER, type MapFocus, type MapPlace } from '@/components/LeafletMap';
 import { Screen } from '@/components/Screen';
@@ -127,8 +127,17 @@ function PermissionBanner({ loc }: { loc: ReturnType<typeof useLocationTracking>
     case 'denied':
       return (
         <>
-          <Banner tone="red" icon="map-marker-off-outline" title="Sin permiso de ubicación" text="Actívalo en los ajustes del celular (Permisos › Ubicación). Al volver, la app lo revisa sola." />
-          <AppButton label="Abrir ajustes" icon="cog-outline" variant="outline" onPress={loc.openSettings} />
+          <Banner
+            tone="red"
+            icon="map-marker-off-outline"
+            title="Sin permiso de ubicación"
+            text={
+              Platform.OS === 'web'
+                ? 'Permítela en el navegador: toca el candado junto a la dirección › Ubicación. El mapa del bar y los proveedores sigue disponible.'
+                : 'Actívalo en los ajustes del celular (Permisos › Ubicación). Al volver, la app lo revisa sola.'
+            }
+          />
+          <AppButton label={Platform.OS === 'web' ? 'Cómo permitirla' : 'Abrir ajustes'} icon="cog-outline" variant="outline" onPress={loc.openSettings} />
         </>
       );
     case 'gps-off':

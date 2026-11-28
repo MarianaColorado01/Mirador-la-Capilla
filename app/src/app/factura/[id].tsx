@@ -4,9 +4,10 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { printToFileAsync } from 'expo-print';
 import { isAvailableAsync, shareAsync } from 'expo-sharing';
 import { useState } from 'react';
-import { Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/AppButton';
+import { printHtml } from '@/utils/web';
 import { Screen } from '@/components/Screen';
 import { StateView } from '@/components/StateView';
 import { Banner, Card, ItemRow, MoneyRow } from '@/components/ui';
@@ -92,6 +93,10 @@ function SharePdf({ invoice }: { invoice: Invoice }) {
     setBusy(true);
     setError(null);
     try {
+      if (Platform.OS === 'web') {
+        if (!printHtml(invoiceHtml(invoice, businessName))) setError('El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.');
+        return;
+      }
       if (!(await isAvailableAsync())) return setError('Este celular no permite compartir archivos.');
       const { uri } = await printToFileAsync({ html: invoiceHtml(invoice, businessName) });
       await shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: `Factura ${pad(invoice.number, 6)}` });
@@ -103,7 +108,7 @@ function SharePdf({ invoice }: { invoice: Invoice }) {
   };
   return (
     <>
-      <AppButton label="Compartir PDF" icon="file-pdf-box" variant="outline" loading={busy} onPress={share} />
+      <AppButton label={Platform.OS === 'web' ? 'Imprimir o guardar PDF' : 'Compartir PDF'} icon="file-pdf-box" variant="outline" loading={busy} onPress={share} />
       {error && <Banner tone="red" icon="alert-circle-outline" title={error} />}
     </>
   );

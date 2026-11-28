@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { Platform } from 'react-native';
 import type { SessionUser } from '@mirador/shared';
+import { servedByServerOrigin } from '@/utils/web';
 import { useRoundDrafts } from './round-drafts';
 
 interface SessionState {
@@ -17,7 +19,8 @@ interface SessionState {
 export const useSession = create<SessionState>()(
   persist(
     (set) => ({
-      serverUrl: null,
+      // En el PC (web servida por el servidor del local) no hace falta pasar por /setup.
+      serverUrl: Platform.OS === 'web' ? servedByServerOrigin() : null,
       user: null,
       hydrated: false,
       setServerUrl: (serverUrl) => {

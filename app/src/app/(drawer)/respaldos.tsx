@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isAvailableAsync, shareAsync } from 'expo-sharing';
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BackupInfo, BackupKind } from '@mirador/shared';
 import { AppButton } from '@/components/AppButton';
@@ -11,6 +11,8 @@ import { Banner, Card, Tag } from '@/components/ui';
 import { keys, useBackups, useConnection } from '@/hooks/queries';
 import { api, ApiError } from '@/services/api';
 import { dateTime } from '@/utils/format';
+import { downloadWithToken } from '@/utils/web';
+import { useSession } from '@/store/session';
 import { colors, radius, space, type } from '@/theme';
 
 const KIND: Record<BackupKind, { label: string; color: string }> = {
@@ -39,6 +41,11 @@ export default function Respaldos() {
     setExporting(id);
     setExportError(null);
     try {
+      if (Platform.OS === 'web') {
+        const { serverUrl, user } = useSession.getState();
+        await downloadWithToken(`${serverUrl}/backups/${id}/download`, user?.token ?? '', id);
+        return;
+      }
       if (!(await isAvailableAsync())) return setExportError('Este celular no permite compartir archivos.');
       const uri = await api.downloadBackup(id);
       await shareAsync(uri, { mimeType: 'application/octet-stream', dialogTitle: `Copia ${id}` });

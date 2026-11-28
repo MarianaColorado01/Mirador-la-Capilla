@@ -1,7 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { Alert } from '@/utils/alert';
 import type { TableStatus, TableSummary } from '@mirador/shared';
 import { Screen } from '@/components/Screen';
 import { StateView } from '@/components/StateView';
