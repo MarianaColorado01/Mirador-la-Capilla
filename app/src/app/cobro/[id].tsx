@@ -1,7 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Alert } from '@/utils/alert';
 import { calculateBill, equalShares, splitPayments, type PaymentInput, type PaymentMethod } from '@mirador/shared';
 import { AppButton } from '@/components/AppButton';
 import { Screen } from '@/components/Screen';

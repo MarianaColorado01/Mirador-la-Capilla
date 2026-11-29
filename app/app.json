@@ -18,12 +18,22 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.miradorlacapilla.pos"
+      "package": "com.miradorlacapilla.pos",
+      "versionCode": 1,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "VIBRATE"
+      ]
     },
     "web": {
       "bundler": "metro",
-      "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Mirador La Capilla · Bar POS",
+      "shortName": "Mirador POS",
+      "themeColor": "#111214",
+      "backgroundColor": "#0D0D0F"
     },
     "plugins": [
       "expo-router",
@@ -45,7 +55,15 @@
           "locationWhenInUsePermission": "Mirador La Capilla usa tu ubicación solo mientras ves el mapa, para mostrarte junto al bar y los proveedores."
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -5,6 +5,7 @@ import { getSettings, type DB } from './db/index';
 import { noopEmit, type Emit } from './lib/events';
 import { errorHandler } from './lib/http';
 import { BACKUP_DIR } from './lib/backups';
+import { serveWebApp, serveWebAssets } from './lib/web';
 import { accountRoutes } from './modules/accounts.routes';
 import { backupRoutes } from './modules/backups.routes';
 import { authRoutes } from './modules/auth.routes';
@@ -30,15 +31,19 @@ const ENDPOINTS = ['/health', '/auth/profiles', '/auth/login', '/settings', '/pr
  * función que emite eventos de tiempo real (en las pruebas, una que no hace nada)
  * y la carpeta de copias (en las pruebas, una temporal).
  */
-export function createApp(db: DB, emit: Emit = noopEmit, backupDir = BACKUP_DIR) {
+export function createApp(db: DB, emit: Emit = noopEmit, backupDir = BACKUP_DIR, webDir: string | null = null) {
   const app = express();
   app.use(cors());
   app.use(express.json());
+  // Versión web (PC): sus archivos se sirven desde este mismo servidor y puerto.
+  if (webDir) serveWebAssets(app, webDir);
 
-  // Abrir http://IP:3000 en un navegador muestra que el servidor está vivo.
-  app.get('/', (_req, res) => {
-    res.json({ ok: true, business: getSettings(db).businessName, version: VERSION, endpoints: ENDPOINTS });
-  });
+  // Información del servidor. Sin versión web, abrir http://IP:3000 muestra esto.
+  const info = (_req: express.Request, res: express.Response) => {
+    res.json({ ok: true, business: getSettings(db).businessName, version: VERSION, web: !!webDir, endpoints: ENDPOINTS });
+  };
+  app.get('/info', info);
+  if (!webDir) app.get('/', info);
 
   // La app lo usa en /setup para probar la conexión antes de guardarla (RF-01).
   app.get('/health', (_req, res) => {
@@ -62,6 +67,8 @@ export function createApp(db: DB, emit: Emit = noopEmit, backupDir = BACKUP_DIR)
   app.use('/reports', reportRoutes(db));
   app.use('/backups', backupRoutes(db, emit, backupDir));
 
+  // Con versión web, cualquier página que no sea de la API la resuelve la app (Expo Router).
+  if (webDir) serveWebApp(app, webDir);
   app.use((_req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
   app.use(errorHandler);
   return app;

@@ -1,7 +1,8 @@
 import * as Location from 'expo-location';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Linking } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
+import { Alert } from '@/utils/alert';
 
 export type LocationStatus = 'checking' | 'undetermined' | 'granted' | 'denied' | 'gps-off' | 'error';
 export type Tracking = 'off' | 'on' | 'paused';
@@ -118,5 +119,9 @@ export function useLocationTracking() {
     setTracking('paused');
   };
 
-  return { status, position, tracking, locating, locate, start, pause, recheck: () => check(true), openSettings: () => Linking.openSettings() };
+  return { status, position, tracking, locating, locate, start, pause, recheck: () => check(true), openSettings: () =>
+      Platform.OS === 'web'
+        ? Alert.alert('Permitir la ubicación', 'En el navegador, toca el candado junto a la dirección, permite la ubicación y vuelve a intentar.')
+        : Linking.openSettings(),
+  };
 }

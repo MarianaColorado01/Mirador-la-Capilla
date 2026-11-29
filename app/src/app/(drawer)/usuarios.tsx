@@ -1,7 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert } from '@/utils/alert';
 import { fieldErrors, ROLES, UserCreateSchema, UserUpdateSchema, type ManagedUser, type Role } from '@mirador/shared';
 import { AppButton } from '@/components/AppButton';
 import { ROLE_LABEL, Screen } from '@/components/Screen';

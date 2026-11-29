@@ -1,4 +1,6 @@
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
+import { servedByServerOrigin } from '@/utils/web';
 
 const SERVER_PORT = 3000;
 const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
@@ -15,6 +17,12 @@ const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
  * guarda en el celular (RF-02); esto es solo el valor por defecto.
  */
 export function getDefaultServerUrl(): string | null {
+  // Versión web abierta desde http://IP:3000: el servidor es esa misma dirección.
+  if (Platform.OS === 'web') {
+    const origin = servedByServerOrigin();
+    if (origin) return origin;
+  }
+
   const fromEnv = process.env.EXPO_PUBLIC_SERVER_URL?.trim();
   if (fromEnv) return fromEnv.replace(/\/+$/, '');
 

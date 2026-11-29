@@ -6,6 +6,8 @@ import { getSettings, openDb } from './db/index';
 import { seed } from './db/seed';
 import { startDailyBackups } from './lib/backups';
 import { noopEmit, type Emit } from './lib/events';
+import { BACKUP_DIR } from './lib/backups';
+import { resolveWebDir } from './lib/web';
 import { attachRealtime } from './realtime';
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -18,7 +20,8 @@ startDailyBackups(db);
 // Express necesita `emit` y Socket.IO necesita el servidor HTTP: se enlazan con una referencia.
 // (Socket.IO debe engancharse después de Express para atender él mismo /socket.io/.)
 let emitRef: Emit = noopEmit;
-const http = createServer(createApp(db, (event, payload, roles) => emitRef(event, payload, roles)));
+const webDir = resolveWebDir();
+const http = createServer(createApp(db, (event, payload, roles) => emitRef(event, payload, roles), BACKUP_DIR, webDir));
 emitRef = attachRealtime(http).emit;
 
 // Adaptadores virtuales (WSL, Hyper-V, VirtualBox, VPN) que los celulares no pueden alcanzar.
@@ -40,6 +43,8 @@ http.listen(PORT, '0.0.0.0', () => {
   console.log(`  Dirección para los celulares: ${url}`);
   for (const { ip, name } of ips.slice(1)) console.log(`  (otra red: http://${ip}:${PORT} · ${name})`);
   console.log(`  Prueba en el navegador del celular: ${url}/health`);
+  if (webDir) console.log(`  Versión para PC: abre http://localhost:${PORT} en el navegador de este equipo (o ${url} desde otro PC)`);
+  else console.log('  (Sin versión web: genérala con «npm run build:web» para usar la app desde el navegador del PC)');
   console.log('\nEscanea este QR desde la pantalla de conexión de la app (RF-01):\n');
   qrcode.generate(url, { small: true });
 });

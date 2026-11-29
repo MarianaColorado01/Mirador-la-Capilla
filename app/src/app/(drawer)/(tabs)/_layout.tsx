@@ -2,6 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { DrawerToggleButton } from 'expo-router/drawer';
 import { Tabs } from 'expo-router/js-tabs';
 import type { Role } from '@mirador/shared';
+import { useWide } from '@/hooks/use-wide';
 import { useSession } from '@/store/session';
 import { colors, fonts, headerOptions } from '@/theme';
 
@@ -15,6 +16,8 @@ const TABS: Record<'index' | 'barra' | 'caja' | 'inventario', Role[]> = {
 
 export default function TabsLayout() {
   const role = useSession((s) => s.user?.role ?? 'mesero');
+  // Con el menú fijo (PC) el botón para abrirlo sobra.
+  const wide = useWide();
   const show = (tab: keyof typeof TABS) => (TABS[tab].includes(role) ? undefined : null);
   // Con una sola pestaña visible (mesero, barra) no tiene sentido mostrar la barra inferior.
   const visible = (Object.keys(TABS) as (keyof typeof TABS)[]).filter((t) => TABS[t].includes(role)).length;
@@ -24,7 +27,7 @@ export default function TabsLayout() {
       screenOptions={{
         ...headerOptions,
         // Menú lateral con Facturas, Ajustes, Usuarios y Cambiar de perfil (RF-06).
-        headerLeft: () => <DrawerToggleButton tintColor={colors.ink} accessibilityLabel="Abrir menú" />,
+        headerLeft: wide ? () => null : () => <DrawerToggleButton tintColor={colors.ink} accessibilityLabel="Abrir menú" />,
         tabBarActiveTintColor: colors.ink,
         tabBarInactiveTintColor: colors.ink3,
         tabBarStyle: visible > 1 ? { backgroundColor: colors.face, borderTopColor: colors.line } : { display: 'none' },

@@ -1,9 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Drawer, DrawerContentScrollView, DrawerItem, DrawerItemList, type DrawerContentComponentProps } from 'expo-router/drawer';
-import { Alert, StyleSheet, Text, View, type ColorValue } from 'react-native';
+import { StyleSheet, Text, View, type ColorValue } from 'react-native';
+import { Alert } from '@/utils/alert';
 import type { Role } from '@mirador/shared';
 import { ROLE_LABEL } from '@/components/Screen';
 import { useSettings } from '@/hooks/queries';
+import { useWide } from '@/hooks/use-wide';
 import { useSession } from '@/store/session';
 import { colors, fonts, headerOptions, space, type } from '@/theme';
 
@@ -52,7 +54,7 @@ function Content(props: DrawerContentComponentProps) {
         labelStyle={styles.label}
         accessibilityLabel="Cambiar de perfil"
         onPress={() =>
-          Alert.alert('Cambiar de perfil', '¿Cerrar la sesión en este celular?', [
+          Alert.alert('Cambiar de perfil', '¿Cerrar la sesión en este dispositivo?', [
             { text: 'Cancelar', style: 'cancel' },
             { text: 'Cerrar sesión', style: 'destructive', onPress: signOut },
           ])
@@ -65,12 +67,16 @@ function Content(props: DrawerContentComponentProps) {
 /** Menú lateral con las pestañas adentro. Las opciones que el rol no puede usar no existen (Drawer.Protected). */
 export default function DrawerLayout() {
   const role = useSession((s) => s.user?.role ?? 'mesero');
+  // En el PC el menú queda fijo a la izquierda, como un panel de administración.
+  const wide = useWide();
   return (
     <Drawer
       drawerContent={(props) => <Content {...props} />}
       screenOptions={{
         ...headerOptions,
-        drawerStyle: { backgroundColor: colors.face, width: 290 },
+        drawerType: wide ? 'permanent' : 'front',
+        headerLeft: wide ? () => null : undefined,
+        drawerStyle: { backgroundColor: colors.face, width: 290, borderRightWidth: wide ? 1 : 0, borderRightColor: colors.line },
         drawerActiveTintColor: colors.onLight,
         drawerActiveBackgroundColor: colors.ink,
         drawerInactiveTintColor: colors.ink2,

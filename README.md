@@ -48,6 +48,13 @@ Los datos de ejemplo se cargan solos la primera vez. Hay seis perfiles (Ana, Lui
 | `npm test` | Pruebas de `shared` y `server` (vitest) |
 | `npm run typecheck` | TypeScript en los tres paquetes |
 | `npm run db:reset` | Borra la base local y vuelve a cargar los datos de ejemplo |
+| `npm run build:web` | Genera la versión web (PC) en `app/dist` |
+| `npm run start:prod` | Servidor de producción: API, tiempo real y versión web en `http://localhost:3000` |
+| `npm run db:limpia -- --pin 4821` | Base de producción vacía, solo con el perfil del dueño (no toca una base con datos) |
+
+## Uso en el local (producción)
+
+El PC de caja corre el servidor y la versión web en el mismo puerto. Desde ese PC se usa el navegador en `http://localhost:3000`, y desde otros equipos `http://<IP del PC>:3000`. Los celulares usan el APK. La guía completa, con el arranque automático en Windows y la generación del APK, está en [documentacion/despliegue.md](documentacion/despliegue.md). Para llevarlo al local, `deploy\crear-paquete.ps1` arma un .zip con instalador de doble clic; la guía para quien instala está en [documentacion/guia-instalacion.md](documentacion/guia-instalacion.md).
 
 ## Estado
 

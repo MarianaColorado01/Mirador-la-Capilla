@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useConnection } from '@/hooks/queries';
+import { useWide } from '@/hooks/use-wide';
 import { useSession } from '@/store/session';
 import { colors, space } from '@/theme';
 import { Banner } from './ui';
@@ -40,11 +41,14 @@ interface ScreenProps {
 export function Screen({ children, footer, refreshing, onRefresh, bare }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const conn = useConnection();
+  // En el PC el contenido se centra en una columna legible en vez de estirarse todo el ancho.
+  const column = useWide() ? { width: '100%' as const, maxWidth: 820, alignSelf: 'center' as const } : undefined;
   return (
     <KeyboardAvoidingView className="flex-1 bg-bg" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {!bare && <ConnectionStrip />}
       <ScrollView
         contentContainerClassName="p-lg gap-lg pb-[40px]"
+        contentContainerStyle={column}
         keyboardShouldPersistTaps="handled"
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.ink2} /> : undefined}
       >
@@ -53,7 +57,11 @@ export function Screen({ children, footer, refreshing, onRefresh, bare }: Screen
         )}
         {children}
       </ScrollView>
-      {footer && <View className="p-md gap-sm bg-face border-t border-t-line" style={{ paddingBottom: space.md + insets.bottom }}>{footer}</View>}
+      {footer && (
+        <View className="bg-face border-t border-t-line" style={{ paddingBottom: space.md + insets.bottom }}>
+          <View className="p-md gap-sm" style={column}>{footer}</View>
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }

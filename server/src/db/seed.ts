@@ -4,6 +4,19 @@ import type { DB } from './index';
 /** PIN de prueba de todos los perfiles semilla. Cámbienlo desde Usuarios (RF-07). */
 export const DEMO_PIN = '1234';
 
+/**
+ * Base limpia para la entrega: solo el perfil del dueño, sin ventas, productos, mesas ni
+ * proveedores. El dueño crea lo demás desde la app. No hace nada si ya hay usuarios.
+ */
+export function seedOwnerOnly(db: DB, name: string, pin: string): boolean {
+  if (!/^\d{4}$/.test(pin)) throw new Error('El PIN debe tener 4 dígitos.');
+  if (!name.trim()) throw new Error('Falta el nombre del dueño.');
+  const { n } = db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number };
+  if (n > 0) return false;
+  db.prepare("INSERT INTO users(name, role, pin_hash) VALUES(?, 'dueno', ?)").run(name.trim(), bcrypt.hashSync(pin, 10));
+  return true;
+}
+
 /** Datos de ejemplo, los mismos de los mockups. Solo se cargan si la base está vacía. */
 export function seed(db: DB): boolean {
   const { n } = db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number };
