@@ -36,9 +36,18 @@ $files = git ls-files -co --exclude-standard -- package.json package-lock.json a
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo listar los archivos con git.' }
 foreach ($f in $files) { Copy-Into ($f -replace '/', '\') }
 
-# Versión web ya compilada (así el PC del local no necesita Expo). robocopy sí maneja rutas largas.
-robocopy (Join-Path $repo 'app\dist') (Join-Path $stage 'app\dist') /E /NFL /NDL /NJH /NJS /NP | Out-Null
+# Versión web ya compilada (así el PC del local no necesita Expo), comprimida en app\web.zip.
+# Sus rutas internas llegan a ~155 caracteres: sueltas en el .zip, el Explorador de Windows se las
+# salta en silencio si se extrae en una carpeta profunda (Descargas\…) y la app queda sin estilos ni
+# iconos. El instalador la descomprime en C:\MiradorLaCapilla, donde las rutas son cortas.
+$webTmp = Join-Path $env:TEMP 'mlc-web'
+if (Test-Path $webTmp) { Remove-Item $webTmp -Recurse -Force }
+robocopy (Join-Path $repo 'app\dist') $webTmp /E /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw 'Falló la copia de app\dist.' }
+$webItems = (Get-ChildItem $webTmp).Name
+tar.exe -a -c -f (Join-Path $stage 'app\web.zip') -C $webTmp @webItems
+if ($LASTEXITCODE -ne 0) { throw 'No se pudo comprimir la versión web.' }
+Remove-Item $webTmp -Recurse -Force
 
 # APK y guía
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'App para celulares') | Out-Null
@@ -62,6 +71,16 @@ pause
 [System.IO.File]::WriteAllText((Join-Path $stage 'INSTALAR.cmd'), ($cmd -replace "`r?`n", "`r`n"), (New-Object System.Text.ASCIIEncoding))
 
 New-Item -ItemType Directory -Force -Path $out | Out-Null
+$diag = @'
+@echo off
+title Mirador La Capilla - Diagnostico
+cd /d "%~dp0"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0deploy\windows\diagnostico.ps1"
+echo.
+pause
+'@
+[System.IO.File]::WriteAllText((Join-Path $stage 'DIAGNOSTICO.cmd'), ($diag -replace "`r?`n", "`r`n"), (New-Object System.Text.ASCIIEncoding))
+
 $zip = Join-Path $out "$name.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 # tar de Windows (bsdtar) crea el .zip y, a diferencia de Compress-Archive, acepta rutas largas.

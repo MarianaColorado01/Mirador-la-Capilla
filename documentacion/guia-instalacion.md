@@ -11,7 +11,8 @@ El sistema funciona sin internet, dentro del Wi-Fi del local:
 
 Contenido del paquete:
 
-- INSTALAR.cmd: instala todo en el PC de caja.
+- INSTALAR.cmd: instala todo en el PC de caja (en C:\MiradorLaCapilla).
+- DIAGNOSTICO.cmd: revisa que todo funcione y muestra la dirección para los celulares.
 - App para celulares\MiradorLaCapilla.apk: la app para los celulares Android.
 - LEEME - Guia de instalacion.txt: esta guía.
 - El resto de carpetas son del sistema. No hay que abrirlas.
@@ -30,12 +31,9 @@ PASO 1 · INSTALAR EN EL PC DE CAJA
 ----------------------------------
 
 1. Copia el archivo .zip de la entrega al PC, por ejemplo con una USB.
-2. Clic derecho sobre el .zip › «Extraer todo…». En «Los archivos se extraerán en esta carpeta»
-   escribe  C:\MiradorLaCapilla  y toca «Extraer».
-   Importante: usa esa carpeta corta (algunos archivos tienen nombres largos y Windows falla en
-   carpetas muy profundas), no lo ejecutes desde dentro del .zip y no muevas la carpeta después
-   de instalar.
-3. Abre C:\MiradorLaCapilla y haz doble clic en INSTALAR.cmd.
+2. Clic derecho sobre el .zip › «Extraer todo…» › «Extraer». Puede ser en cualquier carpeta,
+   por ejemplo Descargas. No lo ejecutes desde dentro del .zip sin extraerlo.
+3. Abre la carpeta extraída y haz doble clic en INSTALAR.cmd.
    - Windows pregunta si permites que haga cambios: responde «Sí».
    - Si aparece «Windows protegió su PC»: «Más información» › «Ejecutar de todas formas».
 4. Si el PC no tiene Node.js, el instalador ofrece instalarlo: escribe s y Enter.
@@ -43,9 +41,14 @@ PASO 1 · INSTALAR EN EL PC DE CAJA
 5. El instalador pide:
    - El nombre del dueño. Enter deja «Dueño».
    - El PIN del dueño: 4 números, dos veces. Guárdalo bien: con él se entra a la administración.
-6. Al final muestra «Instalación terminada» y la IP del PC, por ejemplo:
-       IP 192.168.1.20   puerto 3000
+6. El sistema queda instalado en C:\MiradorLaCapilla (el instalador lo copia ahí solo). La
+   carpeta extraída ya no se usa y se puede borrar.
+7. Al final muestra «Instalación terminada» y la dirección del PC, por ejemplo:
+       http://192.168.1.20:3000
    Anótala: la necesitan los celulares.
+
+Si ya estaba instalado en otra carpeta (una versión anterior), el instalador trae su base de
+datos a C:\MiradorLaCapilla: no se pierden ventas, productos ni usuarios.
 
 Queda instalado así:
 
@@ -148,14 +151,34 @@ El programa del PC no abre o muestra error:
   Cierra sesión de Windows y vuelve a entrar. Si sigue, haz doble clic en INSTALAR.cmd otra
   vez: no borra los datos.
 
+El programa del PC se ve sin colores, sin iconos o desordenado:
+  Faltan archivos de la versión web. Instala con el paquete nuevo (INSTALAR.cmd): la copia a
+  C:\MiradorLaCapilla y comprueba que no falte ninguno.
+
 Un celular dice que no hay conexión:
   1. Revisa que esté en el Wi-Fi del local.
   2. En el navegador del celular abre  http://IP-DEL-PC:3000/health
      Si sale {"ok":true…}, la red está bien: revisa la IP escrita en la app
      (botón «Cambiar servidor» en la pantalla de perfiles).
-     Si no carga, revisa que el PC esté encendido y que el Wi-Fi sea «Privado» en
-     Configuración › Red e Internet › Wi-Fi › propiedades de la red.
-  3. Si la IP del PC cambió, escribe la nueva en cada celular y reserva la IP en el router.
+     Si no carga, revisa que el PC esté encendido y conectado al mismo Wi-Fi que el celular.
+  3. Si la IP del PC cambió, mira «Si cambia el Wi-Fi o la IP del PC», abajo.
+
+Si cambia el Wi-Fi o la IP del PC:
+  Al conectar el PC a otro Wi-Fi (o si el router le da otra dirección), la IP cambia y los
+  celulares dejan de encontrarlo. Los datos no se pierden; solo hay que darles la dirección nueva.
+  1. Conecta el PC y los celulares al mismo Wi-Fi.
+  2. En el PC, haz doble clic en DIAGNOSTICO.cmd: muestra la dirección nueva, por ejemplo
+     http://192.168.1.67:3000
+  3. Android (APK): en la pantalla de perfiles toca «Cambiar servidor», escribe la IP nueva y el
+     puerto 3000, «Probar conexión» y «Guardar».
+  4. iPhone: borra el icono «Mirador» (mantén pulsado › Eliminar marcador), abre la dirección
+     nueva en Safari y vuelve a «Agregar a pantalla de inicio».
+  5. Para que no vuelva a pasar: en el router, reserva la IP del PC de caja (reserva DHCP).
+
+Algo más no funciona:
+  Haz doble clic en DIAGNOSTICO.cmd (en la carpeta del paquete o en C:\MiradorLaCapilla).
+  Revisa el servidor, la versión web, la red y el firewall, y guarda el informe
+  «Diagnostico Mirador.txt» en el escritorio. Envíalo a soporte.
 
 Se olvidó un PIN:
   El dueño lo cambia en Usuarios. Si es el PIN del dueño, contacta al equipo de soporte.
@@ -170,6 +193,6 @@ Si pides ayuda, envía el archivo del día.
 DESINSTALAR
 -----------
 
-En la carpeta de instalación: clic derecho en deploy\windows\desinstalar-inicio-automatico.ps1
+En C:\MiradorLaCapilla: clic derecho en deploy\windows\desinstalar-inicio-automatico.ps1
 › «Ejecutar con PowerShell». Quita el arranque automático y los accesos directos, pero no borra
 los datos (server\data) ni las copias (server\backups).
