@@ -34,6 +34,12 @@ export const useSession = create<SessionState>()(
       name: 'mirador-sesion',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({ serverUrl, user }) => ({ serverUrl, user }),
+      // Un `serverUrl: null` guardado (p. ej. tras «Cambiar servidor») no debe dejar la web del PC
+      // atascada en /setup: si la sirve el propio servidor, se vuelve a usar su dirección.
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<SessionState>;
+        return { ...current, ...saved, serverUrl: saved.serverUrl ?? current.serverUrl };
+      },
       onRehydrateStorage: () => () => useSession.setState({ hydrated: true }),
     },
   ),

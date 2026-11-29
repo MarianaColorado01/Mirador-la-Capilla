@@ -15,11 +15,21 @@ Hay tres formas de usar la app y todas hablan con el mismo servidor:
 
 | Dónde | Cómo se abre | Para quién |
 |---|---|---|
-| Navegador del PC de caja | Acceso directo «Mirador La Capilla» o `http://localhost:3000` | Caja y dueño |
+| PC de caja (el mismo servidor) | Programa «Mirador La Capilla» en el escritorio o el menú Inicio: abre en su propia ventana, sin pestañas ni barra de direcciones | Caja y dueño |
 | Otro PC o tablet del local | `http://<IP del PC de caja>:3000` en el navegador | Barra (pantalla de comandas), dueño |
 | Celulares | App instalada (APK) | Meseros, barra, operador todo en uno |
 
 En pantallas anchas (desde 1024 px) el menú lateral queda fijo y el contenido se centra. En el celular la app se ve igual que siempre.
+
+## 0. Entrega al local (paquete listo para instalar)
+
+Para instalar en el PC del local sin clonar el repositorio ni compilar nada allá:
+
+1. En el PC de desarrollo: `npm run build:web` y `deploy\android\compilar-apk.ps1`.
+2. Arma el paquete: `powershell -ExecutionPolicy Bypass -File deploy\crear-paquete.ps1`. Queda en `entregas\MiradorLaCapilla-entrega-AAAA-MM-DD.zip` con el servidor, la versión web ya compilada, el APK, `INSTALAR.cmd` y la guía.
+3. En el local se sigue [guia-instalacion.md](guia-instalacion.md): extraer en `C:\MiradorLaCapilla` y doble clic en `INSTALAR.cmd`. El instalador crea la **base limpia** (solo el dueño, con el PIN que se escriba ahí), abre el puerto 3000 en el firewall para redes privadas y deja el arranque automático y el programa en el escritorio.
+
+La base limpia también se puede crear a mano: `npm run db:limpia -- --pin 4821 --nombre "Dueño"`. Nunca toca una base que ya tenga usuarios.
 
 ## 1. Preparar el PC de caja (una sola vez)
 
@@ -52,7 +62,7 @@ powershell -ExecutionPolicy Bypass -File deploy\windows\instalar-inicio-automati
 
 Este script hace tres cosas:
 - Crea la tarea programada **«Mirador La Capilla - Servidor»**, que arranca el servidor oculto al iniciar sesión y lo reintenta si se cae.
-- Crea el acceso directo **«Mirador La Capilla»** en el escritorio.
+- Crea el programa **«Mirador La Capilla»** en el escritorio y en el menú Inicio (con el icono de la app). Abre la app con Microsoft Edge en modo aplicación: una ventana propia, como un programa instalado. Se puede anclar a la barra de tareas con clic derecho › *Anclar a la barra de tareas*.
 - Arranca el servidor de una vez.
 
 El registro queda en `logs\servidor-AAAA-MM-DD.log`. Para quitarlo todo, usa `deploy\windows\desinstalar-inicio-automatico.ps1`; no borra la base ni las copias.
@@ -85,11 +95,15 @@ La primera vez pregunta si crea el proyecto en Expo y si genera la llave de firm
 
 ### Opción B · Compilar en el PC (requiere Android Studio y JDK 17)
 
-```bash
-cd app && npx expo run:android --variant release
+Desde la raíz del proyecto, en PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\android\compilar-apk.ps1
 ```
 
-El APK queda en `app/android/app/build/outputs/apk/release/`. La carpeta `android/` se genera sola y no se sube al repositorio.
+El script genera la carpeta `android/` (no se sube al repositorio), compila con Gradle y deja el APK en `deploy\android\MiradorLaCapilla.apk`. La primera vez tarda varios minutos porque Gradle descarga sus dependencias. Ese APK va firmado con la llave de depuración: sirve para instalarlo directo en los celulares del local, no para publicarlo en Google Play.
+
+Para pasarlo al celular: conéctalo por USB y cópialo a *Descargas*, o envíalo por WhatsApp o correo a ese mismo celular.
 
 ### En cada celular
 
