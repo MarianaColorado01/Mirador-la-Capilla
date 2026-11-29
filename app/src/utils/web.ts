@@ -1,15 +1,29 @@
 /* Ayudas para la versión web (PC). Solo se llaman cuando Platform.OS === 'web'. */
 
-/** Abre el HTML en una pestaña y lanza el diálogo de impresión; ahí se puede «Guardar como PDF». */
+/**
+ * Imprime el HTML desde un iframe oculto y lanza el diálogo de impresión; ahí se puede «Guardar
+ * como PDF» (en iPhone: Compartir › Guardar en Archivos). Con un iframe no hay ventana emergente
+ * que el navegador bloquee, y funciona también en la app agregada a la pantalla de inicio del iPhone.
+ */
 export function printHtml(html: string): boolean {
-  const w = window.open('', '_blank');
-  if (!w) return false; // el navegador bloqueó la ventana emergente
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  document.body.appendChild(frame);
+  const w = frame.contentWindow;
+  if (!w) {
+    frame.remove();
+    return false;
+  }
   w.document.open();
   w.document.write(html);
   w.document.close();
-  w.focus();
-  // Se espera a que el navegador termine de pintar antes de imprimir.
-  w.setTimeout(() => w.print(), 300);
+  // Se espera a que el navegador termine de pintar antes de imprimir; el iframe se quita después.
+  setTimeout(() => {
+    w.focus();
+    w.print();
+    setTimeout(() => frame.remove(), 60_000);
+  }, 300);
   return true;
 }
 

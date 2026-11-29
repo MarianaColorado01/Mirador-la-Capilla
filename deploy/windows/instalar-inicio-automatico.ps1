@@ -8,15 +8,17 @@
 
 $ErrorActionPreference = 'Stop'
 $taskName = 'Mirador La Capilla - Servidor'
-$starter = Join-Path $PSScriptRoot 'iniciar-servidor.ps1'
+# wscript + iniciar-oculto.vbs: el servidor arranca sin ninguna ventana. Con powershell -WindowStyle Hidden,
+# Windows 11 puede abrir una ventana de Terminal visible, y al cerrarla se apaga el servidor.
+$launcher = Join-Path $PSScriptRoot 'iniciar-oculto.vbs'
 $port = if ($env:PORT) { [int]$env:PORT } else { 3000 }
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
   throw 'No se encontró Node.js. Instala Node 20 o superior desde https://nodejs.org y vuelve a ejecutar este script.'
 }
 
-# 1. Tarea al iniciar sesión, sin ventana, que se reintenta si el servidor se cae.
-$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$starter`""
+# 1. Tarea al iniciar sesión, sin ninguna ventana, que se reintenta si el servidor se cae.
+$action = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "//B //NoLogo `"$launcher`""
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
   -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)

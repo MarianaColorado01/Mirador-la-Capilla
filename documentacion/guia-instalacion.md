@@ -6,7 +6,8 @@ El sistema funciona sin internet, dentro del Wi-Fi del local:
 
 - El PC de caja guarda todo (ventas, inventario, cuentas) y atiende a los demás equipos.
 - En ese mismo PC se usa el programa «Mirador La Capilla».
-- Los celulares del personal usan la app (APK) y se conectan al PC por el Wi-Fi.
+- Los celulares Android del personal usan la app (APK) y se conectan al PC por el Wi-Fi.
+- Los iPhone usan la misma app desde el PC y la agregan a la pantalla de inicio (paso 2B).
 
 Contenido del paquete:
 
@@ -22,7 +23,7 @@ ANTES DE EMPEZAR
 - Un PC con Windows 10 u 11 que se quede en la caja.
 - El PC y los celulares conectados al mismo Wi-Fi del local.
 - Internet en el PC solo durante la instalación (unos 10 minutos). Después ya no se necesita.
-- Celulares Android 7 o superior.
+- Celulares Android 7 o superior (con el APK) o iPhone con el sistema actualizado (con Safari).
 
 
 PASO 1 · INSTALAR EN EL PC DE CAJA
@@ -73,16 +74,51 @@ PASO 2 · INSTALAR LA APP EN CADA CELULAR
 El celular debe estar en el Wi-Fi del local, no con datos móviles.
 
 
+PASO 2B · USAR LA APP EN IPHONE
+-------------------------------
+
+El APK es solo para Android. En iPhone se usa la misma app desde el PC de caja y se agrega a la
+pantalla de inicio: queda con su icono y se abre a pantalla completa, como una app instalada.
+No necesita App Store ni cuenta de Apple.
+
+1. Conecta el iPhone al Wi-Fi del local.
+2. Abre Safari (tiene que ser Safari) y escribe la dirección del PC de caja, por ejemplo:
+       http://192.168.1.20:3000
+   Debe salir la pantalla «¿Quién atiende?».
+3. Toca el botón Compartir (el cuadro con la flecha hacia arriba) › «Agregar a pantalla de inicio»
+   › «Agregar».
+4. Desde ahora abre la app con el icono «Mirador» de la pantalla de inicio.
+   La dirección del PC se configura sola: no hay pantalla de conexión.
+
+En iPhone funciona todo: mesas, rondas, barra, caja, facturas, inventario y administración.
+Diferencias:
+- Factura: «Imprimir o guardar PDF» abre las opciones de impresión del iPhone. Para guardarla,
+  toca Compartir › «Guardar en Archivos» o envíala por WhatsApp.
+- Ubicación: el mapa del bar y de los proveedores funciona, pero «Mi ubicación» y «Seguirme» no,
+  porque el iPhone solo comparte la ubicación con páginas seguras (HTTPS).
+- Si la IP del PC cambia, hay que volver a agregar el icono con la dirección nueva. Por eso se
+  recomienda reservar la IP del PC en el router.
+
+Esto también sirve en una tablet o en un Android sin el APK: abre la dirección en Chrome y usa
+«Agregar a pantalla principal» o «Instalar app».
+
+
 PASO 3 · PRIMERA CONFIGURACIÓN (LA HACE EL DUEÑO)
 -------------------------------------------------
 
-El sistema arranca vacío. En el PC, abre «Mirador La Capilla», elige el perfil del dueño y
-escribe su PIN. En el menú de la izquierda:
+El sistema ya trae el menú de La Capilla: 38 productos en 7 categorías (Cócteles, Vinos,
+Cervezas, Bebidas, Shots, Refajos y Jarras) con sus precios. No trae ventas, mesas ni personal.
+En el PC, abre «Mirador La Capilla», elige el perfil del dueño y escribe su PIN. En el menú de
+la izquierda:
 
-1. Ajustes: datos del negocio, propina sugerida, impuesto y ubicación del bar.
-2. Categorías: por ejemplo Café, Cervezas, Licores, Cócteles, Comidas.
-3. Productos: nombre, categoría, precio de venta, costo, stock inicial y stock mínimo.
-4. Mesas: número y zona (Terraza, Salón…) de cada mesa.
+1. Ajustes: revisa los datos del negocio, la propina sugerida, el impuesto y la ubicación.
+2. Inventario: carga cuántas unidades hay de lo embotellado (Corona, Poker, Águila, Club,
+   Gatorade, Hatsu, Agua, Agua con gas, Hit, Gaseosas, Bretaña y Pony malta). Entran en 0 y se
+   ven como «Agotado» hasta cargar el conteo. Lo preparado (cócteles, shots, jarras, refajos,
+   vinos, sodas y tamarindos) ya tiene 999 disponibles y no hace falta contarlo.
+3. Productos: el costo de cada producto es provisional (el 40 % del precio). Corrígelo con el
+   costo real; también se actualiza solo al registrar una compra en Compras.
+4. Mesas: crea cada mesa con su número y zona (Terraza, Salón…).
 5. Usuarios: un perfil por persona, con su rol y su PIN de 4 números.
    - Mesero: abre mesas y toma pedidos.
    - Barra: prepara las rondas.

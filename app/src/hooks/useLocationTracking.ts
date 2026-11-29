@@ -4,7 +4,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 import { Alert } from '@/utils/alert';
 
-export type LocationStatus = 'checking' | 'undetermined' | 'granted' | 'denied' | 'gps-off' | 'error';
+export type LocationStatus = 'checking' | 'undetermined' | 'granted' | 'denied' | 'gps-off' | 'error' | 'insecure';
+
+/**
+ * En el navegador la ubicación solo existe en conexión segura (HTTPS o localhost). El iPhone y los
+ * demás equipos abren la versión web en http://IP-del-PC:3000, así que ahí no hay ubicación.
+ */
+const insecureWeb = () => Platform.OS === 'web' && typeof window !== 'undefined' && !window.isSecureContext;
 export type Tracking = 'off' | 'on' | 'paused';
 export type DevicePosition = { lat: number; lng: number; accuracy: number | null };
 
@@ -16,7 +22,8 @@ const toPosition = (l: Location.LocationObject): DevicePosition => ({ lat: l.coo
  * Entradas: ninguna; se usa dentro de la pantalla del mapa, que es la que «entra» y «sale».
  * Estado (useState):
  *  - `status`: checking (verificando) · undetermined (aún no responde) · granted · denied ·
- *    gps-off (permiso dado pero el GPS del celular apagado) · error (falló la lectura).
+ *    gps-off (permiso dado pero el GPS del celular apagado) · error (falló la lectura) ·
+ *    insecure (versión web sin HTTPS, p. ej. el iPhone en http://IP:3000: el navegador no da ubicación).
  *  - `position`: última posición del celular o null.
  *  - `tracking`: off (nunca activado) · on (escuchando) · paused (suscripción liberada).
  *  - `locating`: true mientras «Mi ubicación» espera el GPS.
@@ -41,6 +48,10 @@ export function useLocationTracking() {
 
   /** Verifica permiso y GPS. `ask` = mostrar el diálogo del sistema si aún se puede preguntar. */
   const check = useCallback(async (ask: boolean) => {
+    if (insecureWeb()) {
+      setStatus('insecure');
+      return false;
+    }
     try {
       const perm = ask ? await Location.requestForegroundPermissionsAsync() : await Location.getForegroundPermissionsAsync();
       if (!perm.granted) {

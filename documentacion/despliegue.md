@@ -18,6 +18,7 @@ Hay tres formas de usar la app y todas hablan con el mismo servidor:
 | PC de caja (el mismo servidor) | Programa «Mirador La Capilla» en el escritorio o el menú Inicio: abre en su propia ventana, sin pestañas ni barra de direcciones | Caja y dueño |
 | Otro PC o tablet del local | `http://<IP del PC de caja>:3000` en el navegador | Barra (pantalla de comandas), dueño |
 | Celulares | App instalada (APK) | Meseros, barra, operador todo en uno |
+| iPhone (o tablet) | Safari en `http://<IP del PC de caja>:3000` › Compartir › «Agregar a pantalla de inicio» | Meseros, barra, caja |
 
 En pantallas anchas (desde 1024 px) el menú lateral queda fijo y el contenido se centra. En el celular la app se ve igual que siempre.
 
@@ -27,9 +28,9 @@ Para instalar en el PC del local sin clonar el repositorio ni compilar nada all�
 
 1. En el PC de desarrollo: `npm run build:web` y `deploy\android\compilar-apk.ps1`.
 2. Arma el paquete: `powershell -ExecutionPolicy Bypass -File deploy\crear-paquete.ps1`. Queda en `entregas\MiradorLaCapilla-entrega-AAAA-MM-DD.zip` con el servidor, la versión web ya compilada, el APK, `INSTALAR.cmd` y la guía.
-3. En el local se sigue [guia-instalacion.md](guia-instalacion.md): extraer en `C:\MiradorLaCapilla` y doble clic en `INSTALAR.cmd`. El instalador crea la **base limpia** (solo el dueño, con el PIN que se escriba ahí), abre el puerto 3000 en el firewall para redes privadas y deja el arranque automático y el programa en el escritorio.
+3. En el local se sigue [guia-instalacion.md](guia-instalacion.md): extraer en `C:\MiradorLaCapilla` y doble clic en `INSTALAR.cmd`. El instalador crea la **base limpia** (solo el dueño, con el PIN que se escriba ahí), carga el **menú real** (`server/src/db/menu.ts`), abre el puerto 3000 en el firewall para redes privadas y deja el arranque automático y el programa en el escritorio.
 
-La base limpia también se puede crear a mano: `npm run db:limpia -- --pin 4821 --nombre "Dueño"`. Nunca toca una base que ya tenga usuarios.
+La base limpia también se puede crear a mano: `npm run db:limpia -- --pin 4821 --nombre "Dueño"`. Nunca toca una base que ya tenga usuarios. El menú se carga con `npm run db:menu` (38 productos; preparados con 999 disponibles, embotellados en 0 y costo provisional del 40 % del precio). Solo carga en una base sin productos.
 
 ## 1. Preparar el PC de caja (una sola vez)
 

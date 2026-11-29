@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Crypto from 'expo-crypto';
+import { uuid } from '@/utils/uuid';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Product } from '@mirador/shared';
@@ -34,7 +34,7 @@ interface DraftState {
   bindServer: (url: string) => void;
 }
 
-const empty = (): Draft => ({ key: Crypto.randomUUID(), items: [], updatedAt: Date.now() });
+const empty = (): Draft => ({ key: uuid(), items: [], updatedAt: Date.now() });
 
 /** Ronda en construcción, guardada en el celular aunque se cierre la app o caiga el Wi-Fi (RF-26). */
 export const useRoundDrafts = create<DraftState>()(
@@ -66,7 +66,7 @@ export const useRoundDrafts = create<DraftState>()(
             delete next[String(accountId)];
             return { drafts: next };
           }),
-        renewKey: (accountId) => edit(accountId, (d) => ({ ...d, key: Crypto.randomUUID() })),
+        renewKey: (accountId) => edit(accountId, (d) => ({ ...d, key: uuid() })),
         bindServer: (url) => set((s) => (s.server === url ? s : { server: url, drafts: {} })),
       };
     },

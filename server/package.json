@@ -9,6 +9,7 @@
     "start": "tsx src/index.ts",
     "db:reset": "tsx src/db/reset.ts",
     "db:limpia": "tsx src/db/init-limpia.ts",
+    "db:menu": "tsx src/db/init-menu.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

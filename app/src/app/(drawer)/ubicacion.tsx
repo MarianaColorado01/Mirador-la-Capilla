@@ -140,6 +140,15 @@ function PermissionBanner({ loc }: { loc: ReturnType<typeof useLocationTracking>
           <AppButton label={Platform.OS === 'web' ? 'Cómo permitirla' : 'Abrir ajustes'} icon="cog-outline" variant="outline" onPress={loc.openSettings} />
         </>
       );
+    case 'insecure':
+      return (
+        <Banner
+          tone="neutral"
+          icon="map-marker-off-outline"
+          title="Tu posición no está disponible aquí"
+          text="Desde el navegador, la ubicación del equipo solo funciona con conexión segura. El mapa del bar y los proveedores sí funciona."
+        />
+      );
     case 'gps-off':
       return (
         <>

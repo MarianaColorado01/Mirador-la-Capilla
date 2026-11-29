@@ -65,7 +65,7 @@ $db = Join-Path $repo 'server\data\mirador.db'
 if (Test-Path $db) {
   Write-Host "Ya existe una base en $db. No se toca."
 } else {
-  Write-Host 'Se crea la base vacía con un solo perfil: el dueño. Él crea luego el personal, el menú y las mesas.'
+  Write-Host 'Se crea la base con un solo perfil, el dueño, y el menú de La Capilla. El dueño crea luego el personal y las mesas.'
   $name = Read-Host 'Nombre del dueño (Enter para «Dueño»)'
   if (-not $name.Trim()) { $name = 'Dueño' }
   while ($true) {
@@ -82,6 +82,12 @@ if (Test-Path $db) {
   $code = $LASTEXITCODE
   Remove-Item Env:MIRADOR_DUENO_PIN, Env:MIRADOR_DUENO_NOMBRE -ErrorAction SilentlyContinue
   if ($code -ne 0) { throw 'No se pudo crear la base de datos.' }
+
+  # Menú real de La Capilla: 38 productos en 7 categorías (server\src\db\menu.ts).
+  # Preparados con 999 disponibles; cervezas y bebidas embotelladas en 0 hasta cargar el conteo real.
+  Write-Host 'Cargando el menú de La Capilla…'
+  cmd.exe /d /c "cd /d `"$repo`" && npm run db:menu"
+  if ($LASTEXITCODE -ne 0) { Write-Host 'No se pudo cargar el menú; el dueño puede crear los productos desde la app.' -ForegroundColor DarkYellow }
 }
 
 # 4. Firewall: permitir que los celulares lleguen al puerto 3000 en la red privada

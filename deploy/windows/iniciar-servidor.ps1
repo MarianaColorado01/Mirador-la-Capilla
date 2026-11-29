@@ -29,7 +29,20 @@ if (-not (Test-Path (Join-Path $repo 'app\dist\index.html'))) {
   cmd.exe /d /c "npm run build:web >> `"$log`" 2>&1"
 }
 
-Write-Log "Arrancando el servidor en el puerto $port"
-cmd.exe /d /c "npm run start:prod >> `"$log`" 2>&1"
-Write-Log "El servidor se detuvo (código $LASTEXITCODE)."
-exit $LASTEXITCODE
+# Si el servidor se cae, se vuelve a arrancar solo. Si se cae muchas veces seguidas (algo está mal
+# de verdad, p. ej. otra instancia ocupa el puerto), espera más entre intentos para no saturar el registro.
+$fails = 0
+while ($true) {
+  if (Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) {
+    Write-Log "El puerto $port ya está en uso: el servidor ya estaba corriendo."
+    exit 0
+  }
+  Write-Log "Arrancando el servidor en el puerto $port"
+  $started = Get-Date
+  cmd.exe /d /c "npm run start:prod >> `"$log`" 2>&1"
+  Write-Log "El servidor se detuvo (código $LASTEXITCODE). Se vuelve a arrancar."
+  # El registro es por día: si cambió la fecha, se escribe en el archivo nuevo.
+  $log = Join-Path $logs ("servidor-{0}.log" -f (Get-Date -Format 'yyyy-MM-dd'))
+  $fails = if (((Get-Date) - $started).TotalMinutes -lt 1) { $fails + 1 } else { 0 }
+  Start-Sleep -Seconds ([Math]::Min(5 + 10 * $fails, 120))
+}

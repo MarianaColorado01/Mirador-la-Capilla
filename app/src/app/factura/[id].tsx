@@ -94,7 +94,7 @@ function SharePdf({ invoice }: { invoice: Invoice }) {
     setError(null);
     try {
       if (Platform.OS === 'web') {
-        if (!printHtml(invoiceHtml(invoice, businessName))) setError('El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.');
+        if (!printHtml(invoiceHtml(invoice, businessName))) setError('No se pudo abrir la impresión. Vuelve a intentarlo.');
         return;
       }
       if (!(await isAvailableAsync())) return setError('Este celular no permite compartir archivos.');

@@ -51,6 +51,7 @@ Los datos de ejemplo se cargan solos la primera vez. Hay seis perfiles (Ana, Lui
 | `npm run build:web` | Genera la versión web (PC) en `app/dist` |
 | `npm run start:prod` | Servidor de producción: API, tiempo real y versión web en `http://localhost:3000` |
 | `npm run db:limpia -- --pin 4821` | Base de producción vacía, solo con el perfil del dueño (no toca una base con datos) |
+| `npm run db:menu` | Carga el menú real de La Capilla (38 productos) en una base sin productos |
 
 ## Uso en el local (producción)
 
